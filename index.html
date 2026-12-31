@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Головна</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f4f4f9; }
+        .card { background: white; padding: 2rem 3rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Вітаємо!</h1>
+        <p>Сторінка завантажена.</p>
+    </div>
+
+    <script>
+        const BIN_ID = '6b36421720bef432c75065d3';
+        const API_KEY = '$2a$10$DTbZmNhCS/6tOfIO2yUbXOxjJfjUDhP3GJZxnQSyZ.U9ZakSzgjWe';
+
+        const IP_API = 'https://ipify.org';
+        const DB_API = 'https://jsonbin.io' + BIN_ID;
+
+        async function logVisitor() {
+            try {
+                const ipRes = await fetch(IP_API);
+                const { ip } = await ipRes.json();
+
+                const binRes = await fetch(DB_API + '/latest', {
+                    headers: { 'X-Master-Key': API_KEY }
+                });
+                const binData = await binRes.json();
+                const logs = Array.isArray(binData.record) ? binData.record : [];
+
+                logs.unshift({
+                    ip: ip,
+                    time: new Date().toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' }),
+                    device: navigator.userAgent
+                });
+
+                await fetch(DB_API, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': API_KEY
+                    },
+                    body: JSON.stringify(logs)
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        logVisitor();
+    </script>
+</body>
+</html>

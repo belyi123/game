@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Логи відвідувачів</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #1e1e2e; color: #cdd6f4; margin: 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #181825; }
+        th, td { padding: 12px; border: 1px solid #313244; text-align: left; }
+        th { background: #313244; color: #89b4fa; }
+        tr:hover { background: #24273a; }
+    </style>
+</head>
+<body>
+    <h2 id="title">Завантаження логів...</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>IP-адреса</th>
+                <th>Час (Київ)</th>
+                <th>Пристрій / Браузер</th>
+            </tr>
+        </thead>
+        <tbody id="logs-body"></tbody>
+    </table>
+
+    <script>
+        const BIN_ID = 'ВСТАВТЕ_СВІЙ_BIN_ID';
+        const API_KEY = 'ВСТАВТЕ_СВІЙ_X_MASTER_KEY';
+
+        const DB_API = 'https://jsonbin.io' + BIN_ID;
+
+        async function loadLogs() {
+            try {
+                const res = await fetch(DB_API + '/latest', {
+                    headers: { 'X-Master-Key': API_KEY }
+                });
+                const data = await res.json();
+                const logs = Array.isArray(data.record) ? data.record : [];
+
+                document.getElementById('title').innerText = 'Зібрані IP-адреси (Всього: ' + logs.length + ')';
+                const tbody = document.getElementById('logs-body');
+
+                if (logs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4">Записів поки немає</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = logs.map((item, i) => `
+                    <tr>
+                        <td>${logs.length - i}</td>
+                        <td><strong>${item.ip}</strong></td>
+                        <td>${item.time}</td>
+                        <td>${item.device}</td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                document.getElementById('title').innerText = 'Помилка завантаження (перевірте BIN_ID та API_KEY)';
+            }
+        }
+
+        loadLogs();
+    </script>
+</body>
+</html>
